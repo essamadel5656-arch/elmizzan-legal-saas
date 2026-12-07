@@ -29,6 +29,7 @@ use App\Livewire\Appointments\AppointmentNotifications;
 use App\Livewire\Clients\ClientIndex;
 use App\Livewire\Clients\ClientCreate;
 use App\Livewire\Clients\ClientShow;
+use App\Livewire\Clients\ClientEdit;
 use App\Livewire\Lawyers\LawyerIndex;
 use App\Livewire\Lawyers\LawyerCreate;
 use App\Livewire\Lawyers\LawyerShow;
@@ -88,10 +89,12 @@ Route::middleware(['auth'])->group(function () {
 
     // ─── Clients (SPA) ──────────────────────────────────────────────────────────
     Route::get('clients', ClientIndex::class)->name('clients.index');
-    Route::get('clients/create', ClientCreate::class)->name('add-client');
+    Route::get('clients/create', ClientCreate::class)->name('clients.create');
+    Route::get('clients/add', ClientCreate::class)->name('add-client');
     Route::post('clients/create', [ClientController::class, 'store'])->name('clients.store');
-    Route::get('clients/{client}', ClientShow::class)->name('clients.show');
-    Route::delete('clients/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
+    Route::get('clients/{client}', ClientShow::class)->whereNumber('client')->name('clients.show');
+    Route::get('clients/{client}/edit', ClientEdit::class)->whereNumber('client')->name('clients.edit');
+    Route::delete('clients/{client}', [ClientController::class, 'destroy'])->whereNumber('client')->name('clients.destroy');
 
     // ─── Jurisdictions (SPA) ────────────────────────────────────────────────────
     Route::get('jurisdictions', JurisdictionIndex::class)->name('jurisdictions.index');

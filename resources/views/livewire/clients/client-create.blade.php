@@ -1,103 +1,143 @@
-<div class="p-4 md:p-8 max-w-4xl mx-auto" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+<div>
+    <div class="p-6 md:p-8 max-w-3xl mx-auto">
 
-    <div class="flex flex-wrap justify-between items-start gap-4 mb-8">
-        <div>
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-2 flex items-center gap-3">
-                <i class="fas fa-user-plus text-amber-500"></i> {{ __('Add New Client') }}
-            </h1>
-            <p class="text-sm text-slate-500 dark:text-slate-400">
-                {{ __('Register a new client data in the office database') }}
-            </p>
-        </div>
-        <a href="{{ route('clients.index') }}" wire:navigate class="inline-flex items-center gap-2 px-6 py-2.5 bg-transparent border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-red-600 dark:hover:text-red-500 rounded-xl transition-colors font-bold whitespace-nowrap">
-            <i class="fas fa-arrow-right rtl:rotate-180"></i> {{ __('Back to List') }}
-        </a>
-    </div>
-
-    @if ($errors->any())
-        <div class="mb-6 p-6 bg-red-50/80 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl backdrop-blur-sm">
-            <strong class="flex items-center gap-2 text-red-700 dark:text-red-400 font-bold mb-3 text-lg">
-                <i class="fas fa-exclamation-triangle"></i> {{ __('Please review the following errors:') }}
-            </strong>
-            <ul class="list-disc mx-5 text-red-600 dark:text-red-400 font-medium space-y-1">
-                @foreach ($errors->all() as $error)
-                    <li>{{ __($error) }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    <form wire:submit="save" novalidate class="space-y-6">
-
-        <div class="bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm dark:shadow-none backdrop-blur-sm rounded-2xl p-6 md:p-8">
-            <div class="flex justify-between items-center mb-6 pb-3 border-b-2 border-slate-100 dark:border-slate-800">
-                <div class="text-lg font-bold text-slate-900 dark:text-amber-500 flex items-center gap-3">
-                    <i class="fas fa-id-card text-amber-500"></i> {{ __('Personal and Contact Information') }}
-                </div>
+        {{-- Page Header --}}
+        <div class="flex flex-wrap items-start justify-between gap-4 mb-8">
+            <div>
+                <h1 class="text-2xl font-bold text-[var(--text-primary)] mb-1 flex items-center gap-3">
+                    <i class="fas fa-user-plus text-[var(--color-gold)]"></i>
+                    <span>{{ __('إضافة عميل جديد') }}</span>
+                </h1>
+                <p class="text-[var(--text-secondary)] text-sm">
+                    {{ __('تسجيل بيانات عميل جديد في قاعدة بيانات المكتب') }}
+                </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="col-span-1 md:col-span-2">
-                    <label for="clientName" class="block font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2">
-                        {{ __('Full Client Name') }} <span class="text-red-500">*</span>
-                    </label>
-                    <input type="text" id="clientName" wire:model="name" class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all text-sm px-4 py-3" placeholder="{{ __('Enter full name...') }}" required>
-                    @error('name') <div class="text-xs text-red-500 mt-1 font-semibold">{{ __($message) }}</div> @enderror
-                </div>
-
-                <div>
-                    <label for="clientNid" class="block font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2">
-                        {{ __('National ID / Identity') }} <span class="text-red-500">*</span>
-                    </label>
-                    <input type="text" id="clientNid" wire:model="nid" class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all text-sm px-4 py-3" placeholder="{{ __('14 Digits') }}" required>
-                    @error('nid') <div class="text-xs text-red-500 mt-1 font-semibold">{{ __($message) }}</div> @enderror
-                </div>
-
-                <div>
-                    <label for="clientPhone" class="block font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2">
-                        {{ __('Primary Phone Number') }} <span class="text-red-500">*</span>
-                    </label>
-                    <input type="tel" id="clientPhone" wire:model="phone" class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all text-sm px-4 py-3 dir-ltr text-end ltr:text-left" placeholder="01XXXXXXXXX" required>
-                    @error('phone') <div class="text-xs text-red-500 mt-1 font-semibold">{{ __($message) }}</div> @enderror
-                </div>
-
-                <div class="col-span-1 md:col-span-2">
-                    <label for="clientEmail" class="block font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2">
-                        {{ __('Email Address') }} <span class="text-red-500">*</span>
-                    </label>
-                    <input type="email" id="clientEmail" wire:model="email" class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all text-sm px-4 py-3 dir-ltr text-end ltr:text-left" placeholder="client@example.com" required>
-                    @error('email') <div class="text-xs text-red-500 mt-1 font-semibold">{{ __($message) }}</div> @enderror
-                </div>
-
-                <div class="col-span-1 md:col-span-2">
-                    <label for="clientAddress" class="block font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2">
-                        {{ __('Detailed Address') }} <span class="text-red-500">*</span>
-                    </label>
-                    <input type="text" id="clientAddress" wire:model="address" class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all text-sm px-4 py-3" placeholder="{{ __('State, City, Street, Building No...') }}" required>
-                    @error('address') <div class="text-xs text-red-500 mt-1 font-semibold">{{ __($message) }}</div> @enderror
-                </div>
-
-                <div class="col-span-1 md:col-span-2">
-                    <label for="clientNote" class="block font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2">
-                        {{ __('Administrative Notes (Optional)') }}
-                    </label>
-                    <textarea id="clientNote" wire:model="note" rows="3" class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all text-sm px-4 py-3 resize-y" placeholder="{{ __('Any special details about communication methods or general summary...') }}"></textarea>
-                    @error('note') <div class="text-xs text-red-500 mt-1 font-semibold">{{ __($message) }}</div> @enderror
-                </div>
-            </div>
-        </div>
-
-        <div class="flex items-center justify-end gap-4 mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
-            <a href="{{ route('clients.index') }}" wire:navigate class="px-6 py-3 bg-transparent border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-all font-bold">
-                <i class="fas fa-times me-2"></i>{{ __('Cancel') }}
+            <a href="{{ route('clients.index') }}" class="btn-secondary" wire:navigate>
+                <i class="fas fa-arrow-left rtl:rotate-180 inline-block me-2"></i> {{ __('العودة للقائمة') }}
             </a>
-            <button type="submit" class="inline-flex items-center gap-2 px-8 py-3 bg-slate-900 dark:bg-amber-600 hover:bg-slate-800 dark:hover:bg-amber-700 text-white font-bold rounded-xl shadow-lg shadow-slate-900/20 dark:shadow-amber-600/20 transition-all hover:-translate-y-0.5 focus:ring-4 focus:ring-amber-500/40 disabled:opacity-70 disabled:cursor-not-allowed" wire:loading.attr="disabled">
-                <i class="fas fa-save" wire:loading.remove wire:target="save"></i>
-                <i class="fas fa-spinner fa-spin" wire:loading wire:target="save"></i>
-                <span wire:loading.remove wire:target="save">{{ __('Save Client Data') }}</span>
-                <span wire:loading wire:target="save">{{ __('Saving...') }}</span>
-            </button>
         </div>
 
-    </form>
+        {{-- Validation Errors Summary --}}
+        @if ($errors->any())
+            <div class="panel-subtle !bg-[rgba(231,76,60,0.08)] !border-[var(--color-danger)] mb-6">
+                <div class="font-bold text-[var(--color-danger)] mb-2 flex items-center gap-2">
+                    <i class="fas fa-exclamation-triangle"></i> {{ __('يرجى مراجعة الأخطاء التالية:') }}
+                </div>
+                <ul class="list-disc ps-5 text-sm text-[var(--color-danger)] space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <form wire:submit="save" novalidate>
+
+            {{-- Section 1: Core Identity --}}
+            <div class="panel mb-6">
+                <div class="panel-header !mb-6 !pb-4 border-b border-[var(--border-color)]">
+                    <h3 class="panel-title">
+                        <i class="fas fa-id-card text-[var(--color-gold)] me-2"></i> {{ __('البيانات الأساسية') }}
+                    </h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="field">
+                        <label for="name">{{ __('اسم العميل') }} <span class="text-[var(--color-danger)]">*</span></label>
+                        <input type="text" id="name" class="app-input" wire:model.blur="name" maxlength="100" placeholder="{{ __('الاسم الكامل للعميل') }}">
+                        @error('name') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="field">
+                        <label for="type">{{ __('نوع العميل') }} <span class="text-[var(--color-danger)]">*</span></label>
+                        <div class="select-wrap">
+                            <select id="type" class="app-select" wire:model.blur="type">
+                                <option value="individual">{{ __('فرد') }}</option>
+                                <option value="company">{{ __('شركة / مؤسسة') }}</option>
+                            </select>
+                            <i class="fas fa-chevron-down select-arrow"></i>
+                        </div>
+                        @error('type') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="field">
+                        <label for="status">{{ __('حالة العميل') }} <span class="text-[var(--color-danger)]">*</span></label>
+                        <div class="select-wrap">
+                            <select id="status" class="app-select" wire:model.blur="status">
+                                <option value="active">{{ __('نشط') }}</option>
+                                <option value="vip">{{ __('عميل مهم (VIP)') }}</option>
+                                <option value="inactive">{{ __('متوقف / أرشيف') }}</option>
+                            </select>
+                            <i class="fas fa-chevron-down select-arrow"></i>
+                        </div>
+                        @error('status') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="field">
+                        <label for="first_contact_date">{{ __('أول تعامل') }}</label>
+                        <input type="date" id="first_contact_date" class="app-input" wire:model.blur="first_contact_date" dir="ltr">
+                        @error('first_contact_date') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="field">
+                        <label for="phone">{{ __('رقم الهاتف') }} <span class="text-[var(--color-danger)]">*</span></label>
+                        <input type="tel" id="phone" class="app-input" wire:model.blur="phone" dir="ltr" maxlength="11" placeholder="010xxxxxxxx">
+                        @error('phone') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="field">
+                        <label for="email">{{ __('البريد الإلكتروني') }} <span class="text-[var(--color-danger)]">*</span></label>
+                        <input type="email" id="email" class="app-input" wire:model.blur="email" dir="ltr" maxlength="100" placeholder="example@email.com">
+                        @error('email') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="field md:col-span-2">
+                        <label for="nid">{{ __('الرقم القومي / السجل التجاري') }} <span class="text-[var(--color-danger)]">*</span></label>
+                        <input type="text" id="nid" class="app-input" wire:model.blur="nid" dir="ltr" inputmode="numeric" maxlength="14" placeholder="{{ __('مكون من 14 رقم للأفراد') }}">
+                        @error('nid') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="field md:col-span-2 !mb-0">
+                        <label for="address">{{ __('العنوان بالكامل') }} <span class="text-[var(--color-danger)]">*</span></label>
+                        <input type="text" id="address" class="app-input" wire:model.blur="address" maxlength="100" placeholder="{{ __('المحافظة، الحي، الشارع، رقم العقار...') }}">
+                        @error('address') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </div>
+
+            {{-- Section 2: Internal Notes --}}
+            <div class="panel mb-6">
+                <div class="panel-header !mb-6 !pb-4 border-b border-[var(--border-color)]">
+                    <h3 class="panel-title">
+                        <i class="fas fa-sticky-note text-[var(--color-gold)] me-2"></i> {{ __('تقرير وملاحظات المكتب الداخلي') }}
+                    </h3>
+                </div>
+
+                <div class="field !mb-0">
+                    <label for="note">{{ __('ملاحظات') }}</label>
+                    <textarea id="note" class="app-input" wire:model.blur="note" rows="4" maxlength="100" placeholder="{{ __('اكتب هنا أي ملاحظات إدارية أو تفاصيل خاصة بملف العميل...') }}"></textarea>
+                    @error('note') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            {{-- Action Bar --}}
+            <div class="flex justify-end gap-4 pt-6 border-t border-[var(--border-color)]">
+                <a href="{{ route('clients.index') }}" class="btn-secondary" wire:navigate>
+                    <i class="fas fa-times me-2"></i> {{ __('إلغاء') }}
+                </a>
+                <button type="submit" class="btn-primary" wire:loading.attr="disabled">
+                    <span wire:loading wire:target="save">
+                        <i class="fas fa-spinner fa-spin"></i>
+                    </span>
+                    <span wire:loading.remove wire:target="save">
+                        <i class="fas fa-save"></i>
+                    </span>
+                    <span wire:loading.remove wire:target="save">{{ __('حفظ بيانات العميل') }}</span>
+                    <span wire:loading wire:target="save">{{ __('جاري الحفظ...') }}</span>
+                </button>
+            </div>
+
+        </form>
+    </div>
 </div>
