@@ -25,6 +25,8 @@ use App\Livewire\Cases\CaseShow;
 use App\Livewire\Cases\CaseEdit;
 use App\Livewire\Appointments\AppointmentIndex;
 use App\Livewire\Appointments\AppointmentCreate;
+use App\Livewire\Appointments\AppointmentShow;
+use App\Livewire\Appointments\AppointmentEdit;
 use App\Livewire\Appointments\AppointmentNotifications;
 use App\Livewire\Clients\ClientIndex;
 use App\Livewire\Clients\ClientCreate;
@@ -72,11 +74,14 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/chat/{id}', [ChatController::class, 'destroy'])->name('chat.destroy');
 
     // ─── Appointments & Sessions (SPA) ──────────────────────────────────────────
-    Route::get('appointments/notifications', AppointmentNotifications::class)->name('appointments.notifications');
-    Route::get('appointments/create/{case}', AppointmentCreate::class)->name('appointments.create');
     Route::get('appointments', AppointmentIndex::class)->name('appointments.index');
+    Route::get('appointments/notifications', AppointmentNotifications::class)->name('appointments.notifications');
+    Route::get('appointments/create/{case?}', AppointmentCreate::class)->whereNumber('case')->name('appointments.create');
     Route::post('appointments', [AppointmentController::class, 'store'])->name('appointments.store');
-    Route::delete('appointments/{appointment}', [AppointmentController::class, 'destroy'])->name('appointments.destroy');
+    Route::get('appointments/{appointment}', AppointmentShow::class)->whereNumber('appointment')->name('appointments.show');
+    Route::get('appointments/{appointment}/edit', AppointmentEdit::class)->whereNumber('appointment')->name('appointments.edit');
+    Route::put('appointments/{appointment}', [AppointmentController::class, 'update'])->whereNumber('appointment')->name('appointments.update');
+    Route::delete('appointments/{appointment}', [AppointmentController::class, 'destroy'])->whereNumber('appointment')->name('appointments.destroy');
 
     // ─── Documents (SPA) ────────────────────────────────────────────────────────
     Route::get('document/index', DocumentIndex::class)->name('document.index');
@@ -128,11 +133,11 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware('admin')->group(function () {
         Route::get('lawyers/create', LawyerCreate::class)->name('lawyers.create');
         Route::post('lawyers', [LawyerController::class, 'store'])->name('lawyers.store');
-        Route::delete('lawyers/{lawyer}', [LawyerController::class, 'destroy'])->name('lawyers.destroy');
+        Route::delete('lawyers/{lawyer}', [LawyerController::class, 'destroy'])->whereNumber('lawyer')->name('lawyers.destroy');
     });
-    Route::get('lawyers/{lawyer}', LawyerShow::class)->name('lawyers.show');
-    Route::get('lawyers/{lawyer}/edit', LawyerEdit::class)->name('lawyers.edit');
-    Route::put('lawyers/{lawyer}', [LawyerController::class, 'update'])->name('lawyers.update');
+    Route::get('lawyers/{lawyer}', LawyerShow::class)->whereNumber('lawyer')->name('lawyers.show');
+    Route::get('lawyers/{lawyer}/edit', LawyerEdit::class)->whereNumber('lawyer')->name('lawyers.edit');
+    Route::put('lawyers/{lawyer}', [LawyerController::class, 'update'])->whereNumber('lawyer')->name('lawyers.update');
 
     // ─── Notifications (SPA) ────────────────────────────────────────────────────
     Route::get('/notifications', NotificationIndex::class)->name('notifications.index');

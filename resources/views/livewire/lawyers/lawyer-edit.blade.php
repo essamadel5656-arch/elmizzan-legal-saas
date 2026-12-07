@@ -1,239 +1,236 @@
-<div class="p-4 md:p-8 max-w-4xl mx-auto" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+<div>
+    <div class="p-6 md:p-8 max-w-4xl mx-auto">
 
-    <div class="flex flex-wrap justify-between items-start gap-4 mb-8">
-        <div>
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-2 flex items-center gap-3">
-                <i class="fas fa-user-edit text-amber-500"></i> {{ __('Edit Lawyer Data') }}
-            </h1>
-            <p class="text-sm text-slate-500 dark:text-slate-400">
-                {{ __('Update profile:') }} <strong class="text-slate-700 dark:text-slate-300">{{ $lawyer->name }}</strong>
-            </p>
-        </div>
-        <a href="{{ route('lawyers.show', $lawyer->id) }}" wire:navigate class="inline-flex items-center gap-2 px-6 py-2.5 bg-transparent border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-red-600 dark:hover:text-red-500 rounded-xl transition-colors font-bold whitespace-nowrap">
-            <i class="fas fa-arrow-right rtl:rotate-180"></i> {{ __('Back to Profile') }}
-        </a>
-    </div>
-
-    @if ($errors->any())
-        <div class="mb-6 p-6 bg-red-50/80 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl backdrop-blur-sm">
-            <strong class="flex items-center gap-2 text-red-700 dark:text-red-400 font-bold mb-3 text-lg">
-                <i class="fas fa-exclamation-triangle"></i> {{ __('Please review the following errors to save:') }}
-            </strong>
-            <ul class="list-disc mx-5 text-red-600 dark:text-red-400 font-medium space-y-1">
-                @foreach ($errors->all() as $error)
-                    <li>{{ __($error) }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    <form wire:submit="save" novalidate class="space-y-6">
-
-        {{-- Basic & Contact Data --}}
-        <div class="bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm dark:shadow-none backdrop-blur-sm rounded-2xl p-6 md:p-8">
-            <div class="flex justify-between items-center mb-6 pb-3 border-b-2 border-slate-100 dark:border-slate-800">
-                <div class="text-lg font-bold text-slate-900 dark:text-amber-500 flex items-center gap-3">
-                    <i class="fas fa-id-card text-amber-500"></i> {{ __('Basic and Contact Data') }}
-                </div>
+        {{-- Page Header --}}
+        <div class="flex flex-wrap justify-between items-start gap-4 mb-8">
+            <div>
+                <h1 class="text-2xl font-bold text-[var(--text-primary)] mb-1 flex flex-wrap items-center gap-3">
+                    <i class="fas fa-user-edit text-[var(--color-gold)]"></i>
+                    <span>{{ __('تعديل بيانات المحامي:') }}</span>
+                    <span class="text-[var(--color-gold)]">{{ $lawyer->name }}</span>
+                </h1>
+                <p class="text-[var(--text-secondary)] text-sm">
+                    {{ __('تحديث المعلومات الشخصية والمهنية للمحامي') }}
+                </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="col-span-1 md:col-span-2">
-                    <label class="block font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2">
-                        {{ __('Lawyer Name') }} <span class="text-red-500">*</span>
-                    </label>
-                    <input type="text" wire:model="name" class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all text-sm px-4 py-3" required>
-                    @error('name') <div class="text-xs text-red-500 mt-1 font-semibold">{{ __($message) }}</div> @enderror
-                </div>
-
-                <div>
-                    <label class="block font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2">
-                        {{ __('Mobile Number') }} <span class="text-red-500">*</span>
-                    </label>
-                    <input type="tel" wire:model="phone" class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all text-sm px-4 py-3 dir-ltr text-end ltr:text-left" required>
-                    @error('phone') <div class="text-xs text-red-500 mt-1 font-semibold">{{ __($message) }}</div> @enderror
-                </div>
-
-                <div>
-                    <label class="block font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2">
-                        {{ __('Email Address') }} <span class="text-red-500">*</span>
-                    </label>
-                    @if(auth()->user()->role === 'admin')
-                        <input type="email" wire:model="email" class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all text-sm px-4 py-3 dir-ltr text-end ltr:text-left" required>
-                    @else
-                        <input type="email" value="{{ $email }}" class="w-full bg-slate-100 dark:bg-slate-800/50 border border-slate-300 border-dashed dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-xl transition-all text-sm px-4 py-3 dir-ltr text-end ltr:text-left cursor-not-allowed" readonly>
-                        <div class="mt-2 text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                            <i class="fas fa-lock text-amber-500"></i> {{ __('Email edit is restricted to administrators') }}
-                        </div>
-                    @endif
-                    @error('email') <div class="text-xs text-red-500 mt-1 font-semibold">{{ __($message) }}</div> @enderror
-                </div>
-
-                <div class="col-span-1 md:col-span-2">
-                    <label class="block font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2">
-                        {{ __('Address') }} <span class="text-red-500">*</span>
-                    </label>
-                    <textarea wire:model="address" rows="2" class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all text-sm px-4 py-3 resize-y" required></textarea>
-                    @error('address') <div class="text-xs text-red-500 mt-1 font-semibold">{{ __($message) }}</div> @enderror
-                </div>
-            </div>
+            <a href="{{ route('lawyers.show', $lawyer->id) }}" class="btn-secondary" wire:navigate>
+                <i class="fas fa-arrow-left rtl:rotate-180 inline-block me-2"></i> {{ __('العودة للملف') }}
+            </a>
         </div>
 
-        {{-- Professional Data --}}
-        <div class="bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm dark:shadow-none backdrop-blur-sm rounded-2xl p-6 md:p-8">
-            <div class="flex justify-between items-center mb-6 pb-3 border-b-2 border-slate-100 dark:border-slate-800">
-                <div class="text-lg font-bold text-slate-900 dark:text-amber-500 flex items-center gap-3">
-                    <i class="fas fa-briefcase text-amber-500"></i> {{ __('Professional Data') }}
+        {{-- Validation Errors Summary --}}
+        @if ($errors->any())
+            <div class="panel-subtle !bg-[rgba(231,76,60,0.08)] !border-[var(--color-danger)] mb-6">
+                <div class="font-bold text-[var(--color-danger)] mb-2 flex items-center gap-2">
+                    <i class="fas fa-exclamation-triangle"></i> {{ __('يرجى مراجعة الأخطاء التالية:') }}
                 </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <label class="block font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2">
-                        {{ __('Specialization') }} <span class="text-red-500">*</span>
-                    </label>
-                    @if(auth()->user()->role === 'admin')
-                        <input type="text" wire:model="specialization" class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all text-sm px-4 py-3" required>
-                    @else
-                        <input type="text" value="{{ $specialization }}" class="w-full bg-slate-100 dark:bg-slate-800/50 border border-slate-300 border-dashed dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-xl transition-all text-sm px-4 py-3 cursor-not-allowed" readonly>
-                        <div class="mt-2 text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                            <i class="fas fa-lock text-amber-500"></i> {{ __('Specialization edit is restricted to administrators') }}
-                        </div>
-                    @endif
-                    @error('specialization') <div class="text-xs text-red-500 mt-1 font-semibold">{{ __($message) }}</div> @enderror
-                </div>
-
-                <div>
-                    <label class="block font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2">
-                        {{ __('Registration Number') }} <span class="text-red-500">*</span>
-                    </label>
-                    @if(auth()->user()->role === 'admin')
-                        <input type="text" wire:model="license_number" class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all text-sm px-4 py-3" required>
-                    @else
-                        <input type="text" value="{{ $license_number }}" class="w-full bg-slate-100 dark:bg-slate-800/50 border border-slate-300 border-dashed dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-xl transition-all text-sm px-4 py-3 cursor-not-allowed" readonly>
-                        <div class="mt-2 text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                            <i class="fas fa-lock text-amber-500"></i> {{ __('Registration Number edit is restricted to administrators') }}
-                        </div>
-                    @endif
-                    @error('license_number') <div class="text-xs text-red-500 mt-1 font-semibold">{{ __($message) }}</div> @enderror
-                </div>
-
-                <div class="col-span-1 md:col-span-2">
-                    <label class="block font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2">
-                        {{ __('Degree') }} <span class="text-red-500">*</span>
-                    </label>
-                    <select wire:model="degree" class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all text-sm px-4 py-3" required>
-                        <option value="{{ __('Cassation') }}">{{ __('Cassation') }}</option>
-                        <option value="{{ __('Appeal') }}">{{ __('Appeal') }}</option>
-                        <option value="{{ __('Primary') }}">{{ __('Primary') }}</option>
-                        <option value="{{ __('General Table') }}">{{ __('General Table') }}</option>
-                    </select>
-                    @error('degree') <div class="text-xs text-red-500 mt-1 font-semibold">{{ __($message) }}</div> @enderror
-                </div>
-
-                <div class="col-span-1 md:col-span-2">
-                    <label class="block font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2">
-                        {{ __('Short Bio') }}
-                    </label>
-                    <textarea wire:model="bio" rows="3" class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all text-sm px-4 py-3 resize-y"></textarea>
-                    @error('bio') <div class="text-xs text-red-500 mt-1 font-semibold">{{ __($message) }}</div> @enderror
-                </div>
-            </div>
-        </div>
-
-        {{-- Admin Password Update --}}
-        @if(auth()->user()->role === 'admin')
-            <div class="bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm dark:shadow-none backdrop-blur-sm rounded-2xl p-6 md:p-8">
-                <div class="flex justify-between items-center mb-6 pb-3 border-b-2 border-slate-100 dark:border-slate-800">
-                    <div class="text-lg font-bold text-slate-900 dark:text-amber-500 flex items-center gap-3">
-                        <i class="fas fa-key text-amber-500"></i> {{ __('Set New Password (Optional)') }}
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <label class="block font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2">
-                            {{ __('New Password') }}
-                        </label>
-                        <input type="password" wire:model="password" class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all text-sm px-4 py-3 dir-ltr text-end ltr:text-left" placeholder="{{ __('Leave empty if you do not want to change it') }}">
-                        @error('password') <div class="text-xs text-red-500 mt-1 font-semibold">{{ __($message) }}</div> @enderror
-                    </div>
-
-                    <div>
-                        <label class="block font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2">
-                            {{ __('Confirm Password') }}
-                        </label>
-                        <input type="password" wire:model="password_confirmation" class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all text-sm px-4 py-3 dir-ltr text-end ltr:text-left" placeholder="{{ __('Re-enter password') }}">
-                        @error('password_confirmation') <div class="text-xs text-red-500 mt-1 font-semibold">{{ __($message) }}</div> @enderror
-                    </div>
-                </div>
+                <ul class="list-disc ps-5 text-sm text-[var(--color-danger)] space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
         @endif
 
-        {{-- Attachments & Images --}}
-        <div class="bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm dark:shadow-none backdrop-blur-sm rounded-2xl p-6 md:p-8">
-            <div class="flex justify-between items-center mb-6 pb-3 border-b-2 border-slate-100 dark:border-slate-800">
-                <div class="text-lg font-bold text-slate-900 dark:text-amber-500 flex items-center gap-3">
-                    <i class="fas fa-images text-amber-500"></i> {{ __('Attachments and Images') }}
+        @php $isAdmin = auth()->user()?->role === 'admin'; @endphp
+
+        <form wire:submit="save" novalidate>
+
+            {{-- Section 1: Basic & Contact Data --}}
+            <div class="panel mb-6">
+                <div class="panel-header !mb-6 !pb-4 border-b border-[var(--border-color)]">
+                    <h3 class="panel-title">
+                        <i class="fas fa-id-card text-[var(--color-gold)] me-2"></i> {{ __('البيانات الأساسية والاتصال') }}
+                    </h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="field md:col-span-2">
+                        <label for="name">{{ __('اسم المحامي') }} <span class="text-[var(--color-danger)]">*</span></label>
+                        <input type="text" id="name" class="app-input" wire:model.blur="name" maxlength="255" placeholder="{{ __('أدخل اسم المحامي بالكامل') }}">
+                        @error('name') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="field">
+                        <label for="phone">{{ __('رقم الموبايل') }} <span class="text-[var(--color-danger)]">*</span></label>
+                        <input type="tel" id="phone" class="app-input" wire:model.blur="phone" dir="ltr" maxlength="20" placeholder="01012345678">
+                        @error('phone') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="field">
+                        <label for="email">{{ __('البريد الإلكتروني') }} <span class="text-[var(--color-danger)]">*</span></label>
+                        @if($isAdmin)
+                            <input type="email" id="email" class="app-input" wire:model.blur="email" dir="ltr" maxlength="255">
+                        @else
+                            <input type="email" id="email" value="{{ $email }}" class="app-input opacity-70 cursor-not-allowed" dir="ltr" readonly>
+                            <div class="mt-1.5 text-xs text-[var(--text-secondary)] flex items-center gap-1.5">
+                                <i class="fas fa-lock text-[var(--color-gold)]"></i> {{ __('تعديل البريد متاح للمسؤول فقط') }}
+                            </div>
+                        @endif
+                        @error('email') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="field md:col-span-2 !mb-0">
+                        <label for="address">{{ __('العنوان') }} <span class="text-[var(--color-danger)]">*</span></label>
+                        <textarea id="address" class="app-input" wire:model.blur="address" rows="2" maxlength="255" placeholder="{{ __('أدخل العنوان بالتفصيل') }}"></textarea>
+                        @error('address') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                    </div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <label class="block font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2">
-                        {{ __('Bar ID Image') }}
-                    </label>
-                    <input type="file" wire:model="bar_card_image" class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all text-sm px-3 py-2 file:mr-4 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 dark:file:bg-slate-800 dark:file:text-slate-300 cursor-pointer" accept="image/*">
-                    @if($lawyer->bar_card_image)
-                        <div class="mt-3 inline-flex items-center gap-2 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800/50 px-3 py-1.5 rounded-lg text-xs font-bold">
-                            <i class="fas fa-check-circle"></i> {{ __('Currently Uploaded:') }} 
-                            <a href="{{ asset('storage/' . $lawyer->bar_card_image) }}" target="_blank" class="underline hover:text-green-800 dark:hover:text-green-300">{{ __('Preview') }}</a>
-                        </div>
-                    @endif
-                    @error('bar_card_image') <div class="text-xs text-red-500 mt-1 font-semibold">{{ __($message) }}</div> @enderror
+            {{-- Section 2: Professional Data --}}
+            <div class="panel mb-6">
+                <div class="panel-header !mb-6 !pb-4 border-b border-[var(--border-color)]">
+                    <h3 class="panel-title">
+                        <i class="fas fa-briefcase text-[var(--color-gold)] me-2"></i> {{ __('البيانات المهنية') }}
+                    </h3>
                 </div>
 
-                <div>
-                    <label class="block font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2">
-                        {{ __('Profile Image') }}
-                    </label>
-                    <input type="file" wire:model="profile_image" class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all text-sm px-3 py-2 file:mr-4 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 dark:file:bg-slate-800 dark:file:text-slate-300 cursor-pointer" accept="image/*">
-                    @if($lawyer->profile_image)
-                        <div class="mt-3 inline-flex items-center gap-2 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800/50 px-3 py-1.5 rounded-lg text-xs font-bold">
-                            <i class="fas fa-check-circle"></i> {{ __('Currently Uploaded:') }} 
-                            <a href="{{ asset('storage/' . $lawyer->profile_image) }}" target="_blank" class="underline hover:text-green-800 dark:hover:text-green-300">{{ __('Preview') }}</a>
-                        </div>
-                    @endif
-                    @error('profile_image') <div class="text-xs text-red-500 mt-1 font-semibold">{{ __($message) }}</div> @enderror
-                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="field">
+                        <label for="specialization">{{ __('التخصص') }} <span class="text-[var(--color-danger)]">*</span></label>
+                        @if($isAdmin)
+                            <input type="text" id="specialization" class="app-input" wire:model.blur="specialization" maxlength="255">
+                        @else
+                            <input type="text" id="specialization" value="{{ $specialization }}" class="app-input opacity-70 cursor-not-allowed" readonly>
+                            <div class="mt-1.5 text-xs text-[var(--text-secondary)] flex items-center gap-1.5">
+                                <i class="fas fa-lock text-[var(--color-gold)]"></i> {{ __('تعديل التخصص متاح للمسؤول فقط') }}
+                            </div>
+                        @endif
+                        @error('specialization') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                    </div>
 
-                <div class="col-span-1 md:col-span-2">
-                    <label class="block font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2">
-                        {{ __('National ID Image') }}
-                    </label>
-                    <input type="file" wire:model="national_id_image" class="w-full bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all text-sm px-3 py-2 file:mr-4 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 dark:file:bg-slate-800 dark:file:text-slate-300 cursor-pointer" accept="image/*">
-                    @if($lawyer->national_id_image)
-                        <div class="mt-3 inline-flex items-center gap-2 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800/50 px-3 py-1.5 rounded-lg text-xs font-bold">
-                            <i class="fas fa-check-circle"></i> {{ __('Currently Uploaded:') }} 
-                            <a href="{{ asset('storage/' . $lawyer->national_id_image) }}" target="_blank" class="underline hover:text-green-800 dark:hover:text-green-300">{{ __('Preview') }}</a>
+                    <div class="field">
+                        <label for="license_number">{{ __('رقم القيد') }} <span class="text-[var(--color-danger)]">*</span></label>
+                        @if($isAdmin)
+                            <input type="text" id="license_number" class="app-input" wire:model.blur="license_number" dir="ltr" maxlength="255">
+                        @else
+                            <input type="text" id="license_number" value="{{ $license_number }}" class="app-input opacity-70 cursor-not-allowed" dir="ltr" readonly>
+                            <div class="mt-1.5 text-xs text-[var(--text-secondary)] flex items-center gap-1.5">
+                                <i class="fas fa-lock text-[var(--color-gold)]"></i> {{ __('تعديل رقم القيد متاح للمسؤول فقط') }}
+                            </div>
+                        @endif
+                        @error('license_number') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="field md:col-span-2">
+                        <label for="degree">{{ __('الدرجة') }} <span class="text-[var(--color-danger)]">*</span></label>
+                        <div class="select-wrap">
+                            <select id="degree" class="app-select" wire:model.blur="degree">
+                                <option value="نقض">{{ __('نقض') }}</option>
+                                <option value="استئناف">{{ __('استئناف') }}</option>
+                                <option value="ابتدائي">{{ __('ابتدائي') }}</option>
+                                <option value="جدول_عام">{{ __('جدول عام') }}</option>
+                            </select>
+                            <i class="fas fa-chevron-down select-arrow"></i>
                         </div>
-                    @endif
-                    @error('national_id_image') <div class="text-xs text-red-500 mt-1 font-semibold">{{ __($message) }}</div> @enderror
+                        @error('degree') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="field md:col-span-2 !mb-0">
+                        <label for="bio">{{ __('نبذة مختصرة') }} <span class="text-[var(--color-danger)]">*</span></label>
+                        <textarea id="bio" class="app-input" wire:model.blur="bio" rows="3" maxlength="2000"></textarea>
+                        @error('bio') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="flex items-center justify-end gap-4 mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
-            <a href="{{ route('lawyers.show', $lawyer->id) }}" wire:navigate class="px-6 py-3 bg-transparent border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-all font-bold">
-                <i class="fas fa-times me-2"></i>{{ __('Cancel') }}
-            </a>
-            <button type="submit" class="inline-flex items-center gap-2 px-8 py-3 bg-slate-900 dark:bg-amber-600 hover:bg-slate-800 dark:hover:bg-amber-700 text-white font-bold rounded-xl shadow-lg shadow-slate-900/20 dark:shadow-amber-600/20 transition-all hover:-translate-y-0.5 focus:ring-4 focus:ring-amber-500/40 disabled:opacity-70 disabled:cursor-not-allowed" wire:loading.attr="disabled">
-                <i class="fas fa-save" wire:loading.remove wire:target="save"></i>
-                <i class="fas fa-spinner fa-spin" wire:loading wire:target="save"></i>
-                <span wire:loading.remove wire:target="save">{{ __('Save Changes') }}</span>
-                <span wire:loading wire:target="save">{{ __('Saving...') }}</span>
-            </button>
-        </div>
+            {{-- Section 3: Admin Password Update --}}
+            @if($isAdmin)
+                <div class="panel mb-6">
+                    <div class="panel-header !mb-6 !pb-4 border-b border-[var(--border-color)]">
+                        <h3 class="panel-title">
+                            <i class="fas fa-key text-[var(--color-gold)] me-2"></i> {{ __('تعيين كلمة مرور جديدة (اختياري)') }}
+                        </h3>
+                    </div>
 
-    </form>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="field !mb-0">
+                            <label for="password">{{ __('كلمة المرور الجديدة') }}</label>
+                            <input type="password" id="password" class="app-input" wire:model.blur="password" dir="ltr" placeholder="{{ __('اتركها فارغة إن لم ترغب بتغييرها') }}">
+                            @error('password') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div class="field !mb-0">
+                            <label for="password_confirmation">{{ __('تأكيد كلمة المرور') }}</label>
+                            <input type="password" id="password_confirmation" class="app-input" wire:model.blur="password_confirmation" dir="ltr" placeholder="{{ __('أعد كتابة كلمة المرور') }}">
+                            @error('password_confirmation') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                </div>
+            @endif
+
+            {{-- Section 4: Attachments & Images --}}
+            <div class="panel mb-6">
+                <div class="panel-header !mb-6 !pb-4 border-b border-[var(--border-color)]">
+                    <h3 class="panel-title">
+                        <i class="fas fa-images text-[var(--color-gold)] me-2"></i> {{ __('المرفقات والصور') }}
+                    </h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="field">
+                        <label for="bar_card_image">{{ __('صورة الكارنيه (اختياري)') }}</label>
+                        <input type="file" id="bar_card_image" class="app-input cursor-pointer file:me-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--color-gold)] file:text-[#1e1608]" wire:model="bar_card_image" accept="image/*">
+                        @if($lawyer->bar_card_image)
+                            <div class="mt-2">
+                                <a href="{{ asset('storage/' . str_replace('public/', '', $lawyer->bar_card_image)) }}" target="_blank" rel="noopener" class="file-chip">
+                                    <i class="fas fa-check-circle text-[var(--color-success)]"></i>
+                                    <span>{{ __('مرفوع حالياً:') }} {{ __('معاينة') }}</span>
+                                </a>
+                            </div>
+                        @endif
+                        @error('bar_card_image') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="field">
+                        <label for="profile_image">{{ __('الصورة الشخصية (اختياري)') }}</label>
+                        <input type="file" id="profile_image" class="app-input cursor-pointer file:me-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--color-gold)] file:text-[#1e1608]" wire:model="profile_image" accept="image/*">
+                        @if($lawyer->profile_image)
+                            <div class="mt-2">
+                                <a href="{{ asset('storage/' . str_replace('public/', '', $lawyer->profile_image)) }}" target="_blank" rel="noopener" class="file-chip">
+                                    <i class="fas fa-check-circle text-[var(--color-success)]"></i>
+                                    <span>{{ __('مرفوع حالياً:') }} {{ __('معاينة') }}</span>
+                                </a>
+                            </div>
+                        @endif
+                        @error('profile_image') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="field md:col-span-2 !mb-0">
+                        <label for="national_id_image">{{ __('صورة البطاقة الشخصية (اختياري)') }}</label>
+                        <input type="file" id="national_id_image" class="app-input cursor-pointer file:me-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--color-gold)] file:text-[#1e1608]" wire:model="national_id_image" accept="image/*">
+                        @if($lawyer->national_id_image)
+                            <div class="mt-2">
+                                <a href="{{ asset('storage/' . str_replace('public/', '', $lawyer->national_id_image)) }}" target="_blank" rel="noopener" class="file-chip">
+                                    <i class="fas fa-check-circle text-[var(--color-success)]"></i>
+                                    <span>{{ __('مرفوع حالياً:') }} {{ __('معاينة') }}</span>
+                                </a>
+                            </div>
+                        @endif
+                        @error('national_id_image') <p class="text-[var(--color-danger)] text-sm mt-1 font-bold">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </div>
+
+            {{-- Action Bar --}}
+            <div class="flex justify-end gap-4 pt-6 border-t border-[var(--border-color)]">
+                <a href="{{ route('lawyers.show', $lawyer->id) }}" class="btn-secondary" wire:navigate>
+                    <i class="fas fa-times me-2"></i> {{ __('إلغاء') }}
+                </a>
+                <button type="submit" class="btn-primary" wire:loading.attr="disabled">
+                    <span wire:loading wire:target="save">
+                        <i class="fas fa-spinner fa-spin"></i>
+                    </span>
+                    <span wire:loading.remove wire:target="save">
+                        <i class="fas fa-save"></i>
+                    </span>
+                    <span wire:loading.remove wire:target="save">{{ __('حفظ التعديلات') }}</span>
+                    <span wire:loading wire:target="save">{{ __('جاري الحفظ...') }}</span>
+                </button>
+            </div>
+
+        </form>
+    </div>
 </div>

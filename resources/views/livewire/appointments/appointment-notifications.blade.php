@@ -1,166 +1,180 @@
-<div class="p-4 md:p-8 max-w-6xl mx-auto" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+<div>
+    <div class="p-6 md:p-8 max-w-6xl mx-auto">
 
-    {{-- Header --}}
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
-        <div>
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-2 flex items-center gap-3">
-                <i class="fas fa-bell text-amber-500"></i> {{ __('Notifications and Appointments') }}
-            </h1>
-            <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">
-                {{ __('Next week\'s appointments —') }} 
-                <span class="text-slate-700 dark:text-slate-300">{{ \Carbon\Carbon::now()->locale(app()->getLocale())->isoFormat('dddd, D MMMM YYYY') }}</span>
-            </p>
-        </div>
-        <a href="{{ route('appointments.index') }}" wire:navigate class="inline-flex items-center gap-2 px-6 py-2.5 bg-slate-900 dark:bg-amber-600 text-white hover:bg-slate-800 dark:hover:bg-amber-700 rounded-xl transition-all font-bold shadow-lg shadow-slate-900/20 dark:shadow-amber-600/20 hover:-translate-y-0.5 whitespace-nowrap self-start md:self-auto">
-            <i class="fas fa-calendar-alt"></i> {{ __('All Appointments') }}
-        </a>
-    </div>
-
-    @if($appointments->isEmpty())
-        <div class="bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm dark:shadow-none backdrop-blur-sm rounded-2xl p-16 text-center flex flex-col items-center justify-center min-h-[400px]">
-            <div class="w-24 h-24 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center mb-6 border border-slate-100 dark:border-slate-700">
-                <i class="fas fa-calendar-check text-4xl text-slate-300 dark:text-slate-600"></i>
+        {{-- Page Header --}}
+        <div class="flex flex-wrap justify-between items-start gap-4 mb-8">
+            <div>
+                <h1 class="text-2xl font-bold text-[var(--text-primary)] mb-1 flex items-center gap-3">
+                    <i class="fas fa-bell text-[var(--color-gold)]"></i>
+                    <span>{{ __('الإشعارات والمواعيد') }}</span>
+                </h1>
+                <p class="text-[var(--text-secondary)] text-sm">
+                    {{ __('مواعيد الأيام السبعة القادمة') }} —
+                    <span class="font-semibold text-[var(--text-primary)]">{{ now()->translatedFormat('l، j F Y') }}</span>
+                </p>
             </div>
-            <h3 class="text-xl font-bold text-slate-900 dark:text-slate-100 mb-2">
-                {{ __('No upcoming appointments') }}
-            </h3>
-            <p class="text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed text-sm">
-                {{ __('There are no court sessions or appointments scheduled in the next seven days.') }}
-            </p>
-        </div>
-    @else
-        @php
-            $appointmentsByDate = $appointments->groupBy(function ($appt) {
-                return \Carbon\Carbon::parse($appt->date)->format('Y-m-d');
-            })->sortKeys();
 
-            $tomorrow = \Carbon\Carbon::tomorrow()->format('Y-m-d');
-            $today    = \Carbon\Carbon::today()->format('Y-m-d');
-        @endphp
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="{{ route('appointments.create') }}" class="btn-add-new" wire:navigate>
+                    <span class="icon-circle">
+                        <i class="fas fa-plus"></i>
+                    </span>
+                    <span>{{ __('إضافة موعد جديد') }}</span>
+                </a>
 
-        {{-- Summary Bar --}}
-        <div class="flex flex-wrap gap-4 mb-8">
-            <span class="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/50 rounded-full font-bold text-sm shadow-sm">
-                <i class="fas fa-calendar-week text-slate-400 dark:text-slate-500"></i>
-                {{ __('Total Appointments:') }} <span class="text-slate-900 dark:text-slate-100">{{ $appointments->count() }}</span>
-            </span>
-            @if(isset($appointmentsByDate[$tomorrow]))
-                <span class="inline-flex items-center gap-2 px-5 py-2.5 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800/50 rounded-full font-bold text-sm shadow-sm">
-                    <i class="fas fa-exclamation-circle text-red-500"></i>
-                    {{ __('Tomorrow\'s Appointments:') }} <span class="text-red-900 dark:text-red-300">{{ $appointmentsByDate[$tomorrow]->count() }}</span>
-                </span>
-            @endif
-            <span class="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/50 rounded-full font-bold text-sm shadow-sm">
-                <i class="fas fa-layer-group text-amber-500"></i>
-                {{ __('Different Days:') }} <span class="text-amber-900 dark:text-amber-300">{{ $appointmentsByDate->count() }}</span>
-            </span>
+                <a href="{{ route('appointments.index') }}" class="btn-secondary" wire:navigate>
+                    <i class="fas fa-calendar-alt me-2"></i> {{ __('كل المواعيد') }}
+                </a>
+            </div>
         </div>
 
-        {{-- Appointments grouped by date --}}
-        <div class="space-y-10">
-            @foreach($appointmentsByDate as $date => $dateAppointments)
-                @php
-                    $isToday    = $date === $today;
-                    $isTomorrow = $date === $tomorrow;
-                    $parsedDate = \Carbon\Carbon::parse($date)->locale(app()->getLocale());
-                @endphp
-
-                <div class="flex flex-col gap-4" wire:key="group-{{ $date }}">
-                    {{-- Date Header --}}
-                    <div class="flex items-center gap-3 px-5 py-3 rounded-xl border-l-4 {{ $isTomorrow ? 'bg-red-50 dark:bg-red-900/10 border-red-500 text-red-700 dark:text-red-400 rtl:border-l-0 rtl:border-r-4' : 'bg-slate-100 dark:bg-slate-800/50 border-slate-400 dark:border-slate-600 text-slate-800 dark:text-slate-200 rtl:border-l-0 rtl:border-r-4' }}">
-                        <i class="fas {{ $isTomorrow ? 'fa-exclamation-circle' : 'fa-calendar-day' }}"></i>
-                        <span class="font-bold text-lg flex-1">
-                            @if($isToday)
-                                {{ __('Today') }} — {{ $parsedDate->isoFormat('dddd, D MMMM') }}
-                            @elseif($isTomorrow)
-                                {{ __('Tomorrow ⚠️') }} — {{ $parsedDate->isoFormat('dddd, D MMMM') }}
-                            @else
-                                {{ $parsedDate->isoFormat('dddd, D MMMM YYYY') }}
-                            @endif
-                        </span>
-                        <span class="flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold {{ $isTomorrow ? 'bg-red-200 dark:bg-red-900/50 text-red-800 dark:text-red-300' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300' }}">
-                            {{ $dateAppointments->count() }}
-                        </span>
-                    </div>
-
-                    {{-- Cards Grid --}}
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        @foreach($dateAppointments as $appointment)
-                            @php
-                                $timeFormatted = $appointment->time
-                                    ? \Carbon\Carbon::parse($appointment->time)->format('h:i A')
-                                    : null;
-                            @endphp
-
-                            <div class="group bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 border-r-4 {{ $isTomorrow ? 'border-r-red-500 dark:border-r-red-500 rtl:border-r-0 rtl:border-l-4 rtl:border-l-red-500 dark:rtl:border-l-red-500' : 'border-r-amber-500 dark:border-r-amber-500 rtl:border-r-0 rtl:border-l-4 rtl:border-l-amber-500 dark:rtl:border-l-amber-500' }} shadow-sm dark:shadow-none backdrop-blur-sm rounded-xl p-5 md:p-6 transition-all hover:shadow-md dark:hover:bg-slate-800/80" wire:key="appt-card-{{ $appointment->id }}">
-                                
-                                {{-- Card Header --}}
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 pb-4 border-b border-slate-100 dark:border-slate-800 border-dashed">
-                                    <div class="font-bold text-lg text-slate-900 dark:text-slate-100 flex items-center gap-2.5">
-                                        <i class="fas fa-gavel text-amber-500"></i>
-                                        @if($appointment->case)
-                                            <a href="{{ route('cases.show', $appointment->case->id) }}" wire:navigate class="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
-                                                {{ __('Case No:') }} <span class="dir-ltr inline-block">{{ $appointment->case->case_number }}</span>
-                                            </a>
-                                        @else
-                                            <span>{{ __('Case No:') }} —</span>
-                                        @endif
-                                    </div>
-
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700">
-                                            <i class="fas fa-calendar"></i>
-                                            <span class="dir-ltr inline-block">{{ $parsedDate->isoFormat('D MMMM YYYY') }}</span>
-                                        </span>
-                                        @if($timeFormatted)
-                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border {{ $isTomorrow ? 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800/50' : 'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800/50' }}">
-                                                <i class="fas fa-clock"></i>
-                                                <span class="dir-ltr inline-block">{{ $timeFormatted }}</span>
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                {{-- Details --}}
-                                <div class="space-y-2 mb-4">
-                                    @if($appointment->case?->court?->name)
-                                        <div class="flex items-start gap-2 text-sm">
-                                            <span class="text-slate-500 dark:text-slate-400 font-bold w-24 shrink-0 flex items-center gap-1.5"><i class="fas fa-landmark text-amber-500 w-4 text-center"></i> {{ __('Court:') }}</span>
-                                            <span class="text-slate-900 dark:text-slate-100 font-semibold">{{ $appointment->case->court->name }}</span>
-                                        </div>
-                                    @endif
-
-                                    @if($appointment->case?->status)
-                                        <div class="flex items-start gap-2 text-sm">
-                                            <span class="text-slate-500 dark:text-slate-400 font-bold w-24 shrink-0 flex items-center gap-1.5"><i class="fas fa-info-circle text-amber-500 w-4 text-center"></i> {{ __('Status:') }}</span>
-                                            <span class="text-slate-900 dark:text-slate-100 font-semibold">{{ __($appointment->case->status) }}</span>
-                                        </div>
-                                    @endif
-
-                                    @if($appointment->case?->rival_name)
-                                        <div class="flex items-start gap-2 text-sm">
-                                            <span class="text-slate-500 dark:text-slate-400 font-bold w-24 shrink-0 flex items-center gap-1.5"><i class="fas fa-user-shield text-amber-500 w-4 text-center"></i> {{ __('Rival:') }}</span>
-                                            <span class="text-slate-900 dark:text-slate-100 font-semibold">{{ $appointment->case->rival_name }}</span>
-                                        </div>
-                                    @endif
-                                </div>
-
-                                {{-- Notes --}}
-                                @if($appointment->notes)
-                                    <div class="bg-amber-50/50 dark:bg-amber-900/10 border rtl:border-r-2 ltr:border-l-2 border-amber-500 rounded-lg p-3 text-sm">
-                                        <div class="font-bold text-amber-700 dark:text-amber-500 flex items-center gap-1.5 mb-1 text-xs uppercase tracking-wider">
-                                            <i class="fas fa-thumbtack"></i> {{ __('Session Notes') }}
-                                        </div>
-                                        <p class="text-slate-700 dark:text-slate-300 leading-relaxed">{{ $appointment->notes }}</p>
-                                    </div>
-                                @endif
-
-                            </div>
-                        @endforeach
-                    </div>
+        @if($this->appointments->isEmpty())
+            <div class="panel text-center py-16">
+                <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-color)] mb-6">
+                    <i class="fas fa-calendar-check text-4xl text-[var(--text-secondary)]"></i>
                 </div>
-            @endforeach
-        </div>
-    @endif
+                <h3 class="text-2xl font-bold text-[var(--text-primary)] mb-2">
+                    {{ __('لا توجد مواعيد قريبة') }}
+                </h3>
+                <p class="text-[var(--text-secondary)] max-w-lg mx-auto">
+                    {{ __('لا توجد جلسات أو مواعيد مجدولة في الأيام السبعة القادمة.') }}
+                </p>
+            </div>
+        @else
+            @php
+                $appointmentsByDate = $this->appointments->groupBy(fn($appt) => $appt->date?->format('Y-m-d'))->sortKeys();
+                $todayKey = today()->format('Y-m-d');
+                $tomorrowKey = today()->addDay()->format('Y-m-d');
+            @endphp
 
+            {{-- Summary Badges --}}
+            <div class="flex flex-wrap gap-3 mb-8">
+                <span class="badge-item badge-primary !py-2 !px-4 !text-sm">
+                    <i class="fas fa-calendar-week"></i>
+                    <span>{{ __('إجمالي المواعيد:') }}</span>
+                    <strong>{{ $this->appointments->count() }}</strong>
+                </span>
+
+                @if(isset($appointmentsByDate[$todayKey]))
+                    <span class="badge-item badge-warning !py-2 !px-4 !text-sm">
+                        <i class="fas fa-calendar-day"></i>
+                        <span>{{ __('جلسات اليوم:') }}</span>
+                        <strong>{{ $appointmentsByDate[$todayKey]->count() }}</strong>
+                    </span>
+                @endif
+
+                @if(isset($appointmentsByDate[$tomorrowKey]))
+                    <span class="badge-item badge-danger !py-2 !px-4 !text-sm">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>{{ __('مواعيد الغد:') }}</span>
+                        <strong>{{ $appointmentsByDate[$tomorrowKey]->count() }}</strong>
+                    </span>
+                @endif
+            </div>
+
+            {{-- Grouped Agenda --}}
+            <div class="space-y-8">
+                @foreach($appointmentsByDate as $dateKey => $dateAppointments)
+                    @php
+                        $isToday = $dateKey === $todayKey;
+                        $isTomorrow = $dateKey === $tomorrowKey;
+                        $parsedDate = \Carbon\Carbon::parse($dateKey);
+                    @endphp
+
+                    <div wire:key="agenda-group-{{ $dateKey }}">
+                        <div class="panel-subtle flex items-center justify-between gap-3 mb-4 border-s-4 {{ $isTomorrow ? '!border-s-[var(--color-danger)]' : ($isToday ? '!border-s-[var(--color-warning)]' : '!border-s-[var(--color-gold)]') }}">
+                            <div class="font-bold text-[var(--text-primary)] flex items-center gap-2.5">
+                                <i class="fas {{ $isTomorrow ? 'fa-exclamation-circle text-[var(--color-danger)]' : 'fa-calendar-day text-[var(--color-gold)]' }}"></i>
+                                @if($isToday)
+                                    <span>{{ __('اليوم') }} — {{ $parsedDate->translatedFormat('l، j F') }}</span>
+                                @elseif($isTomorrow)
+                                    <span>{{ __('غداً') }} — {{ $parsedDate->translatedFormat('l، j F') }}</span>
+                                @else
+                                    <span>{{ $parsedDate->translatedFormat('l، j F Y') }}</span>
+                                @endif
+                            </div>
+
+                            <span class="badge-item {{ $isTomorrow ? 'badge-danger' : 'badge-info' }}">
+                                {{ $dateAppointments->count() }} {{ __('موعد') }}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            @foreach($dateAppointments as $appointment)
+                                @php
+                                    $displayClient = $appointment->client ?? $appointment->case?->clients?->first();
+                                @endphp
+                                <div wire:key="agenda-appt-{{ $appointment->id }}"
+                                     class="panel flex flex-col border-s-4 {{ $isTomorrow ? '!border-s-[var(--color-danger)]' : '!border-s-[var(--color-gold)]' }}">
+                                    <div class="panel-header border-b border-[var(--border-color)] !pb-3 !mb-3">
+                                        <div class="font-bold text-[var(--text-primary)] flex items-center gap-2">
+                                            <i class="fas fa-gavel text-[var(--color-gold)]"></i>
+                                            @if($appointment->case)
+                                                <a href="{{ route('cases.show', $appointment->case->id) }}" class="hover:text-[var(--color-gold)] transition-colors" wire:navigate>
+                                                    {{ __('القضية رقم') }} <span dir="ltr">{{ $appointment->case->case_number }}</span>
+                                                </a>
+                                            @else
+                                                <span>{{ __('موعد عام') }}</span>
+                                            @endif
+                                        </div>
+
+                                        <div class="flex items-center gap-2">
+                                            @if($appointment->formatted_time)
+                                                <span class="badge-item {{ $isTomorrow ? 'badge-danger' : 'badge-warning' }}">
+                                                    <i class="fas fa-clock"></i>
+                                                    <span dir="ltr">{{ $appointment->formatted_time }}</span>
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    <div class="flex flex-col gap-1.5 mb-4">
+                                        @if($displayClient)
+                                            <div class="info-row !py-1.5">
+                                                <span class="info-row-label"><i class="fas fa-user me-1"></i> {{ __('الموكل') }}</span>
+                                                <span class="info-row-value">{{ $displayClient->name }}</span>
+                                            </div>
+                                        @endif
+
+                                        @if($appointment->case?->court)
+                                            <div class="info-row !py-1.5">
+                                                <span class="info-row-label"><i class="fas fa-landmark me-1"></i> {{ __('المحكمة') }}</span>
+                                                <span class="info-row-value">{{ $appointment->case->court->name }}</span>
+                                            </div>
+                                        @endif
+
+                                        @if($appointment->case?->status)
+                                            <div class="info-row !py-1.5 !border-none">
+                                                <span class="info-row-label"><i class="fas fa-info-circle me-1"></i> {{ __('حالة القضية') }}</span>
+                                                <span class="info-row-value">{{ __($appointment->case->status) }}</span>
+                                            </div>
+                                        @endif
+                                    </div>
+
+                                    @if($appointment->notes)
+                                        <div class="panel-subtle text-sm mb-4 border-s-2 !border-s-[var(--color-gold)]">
+                                            <div class="text-xs font-bold text-[var(--color-gold)] mb-1">
+                                                <i class="fas fa-thumbtack me-1"></i> {{ __('ملاحظات الجلسة') }}
+                                            </div>
+                                            <p class="text-[var(--text-primary)] whitespace-pre-wrap">{{ $appointment->notes }}</p>
+                                        </div>
+                                    @endif
+
+                                    <div class="mt-auto flex justify-end gap-2 pt-2">
+                                        <a href="{{ route('appointments.show', $appointment->id) }}" class="btn-secondary !py-1 !px-3 !rounded-lg text-xs" wire:navigate>
+                                            <i class="fas fa-eye me-1"></i> {{ __('التفاصيل') }}
+                                        </a>
+                                        <a href="{{ route('appointments.edit', $appointment->id) }}" class="btn-action btn-action-edit" title="{{ __('تعديل') }}" wire:navigate>
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
+    </div>
 </div>

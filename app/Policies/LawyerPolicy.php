@@ -16,11 +16,11 @@ class LawyerPolicy
     }
 
     /**
-     * Any authenticated user can view the lawyers list (controller scopes by role).
+     * Staff roles may view the lawyers directory; client portal accounts cannot.
      */
     public function viewAny(User $user): bool
     {
-        return true;
+        return in_array($user->role, ['admin', 'lawyer', 'assistant'], true);
     }
 
     /**
